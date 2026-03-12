@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoveHub · User + Admin (Single File Demo)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons (via Feather) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom styles for gold gradient and glass -->
+  <style>
+    .gold-gradient-text {
+      background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .gold-gradient-bg {
+      background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728);
+    }
+    .glass-nav {
+      background: rgba(5,5,5,0.5);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(191,149,63,0.3);
+    }
+    .movie-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .movie-card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 10px 25px -5px rgba(191,149,63,0.5);
+    }
+    /* Modal overlay */
+    .modal-overlay {
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(5px);
+    }
+    /* Hide admin section initially */
+    #adminSection {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-[#050505] text-white font-sans antialiased">
+
+  <!-- ========== NAVBAR (glass) ========== -->
+  <nav class="glass-nav fixed top-0 w-full z-30 px-6 py-3 flex justify-between items-center">
+    <span class="text-2xl font-black gold-gradient-text">MOVEHUB</span>
+    <div class="flex gap-4">
+      <button id="userViewBtn" class="text-white hover:text-[#BF953F]">User View</button>
+      <button id="adminLoginBtn" class="gold-gradient-bg text-black px-4 py-1 rounded-full text-sm font-semibold">Admin Login</button>
+    </div>
+  </nav>
+
+  <!-- ========== MAIN CONTENT (padding top for fixed navbar) ========== -->
+  <div class="pt-20 px-4 md:px-8">
+
+    <!-- ========== USER SECTION ========== -->
+    <div id="userSection">
+      <!-- Hero (simple) -->
+      <div class="relative h-64 md:h-96 rounded-2xl overflow-hidden mb-8 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?w=1200');">
+        <div class="absolute inset-0 bg-black/50"></div>
+        <div class="absolute bottom-10 left-10">
+          <span class="gold-gradient-bg text-black text-xs px-3 py-1 rounded-full">TRENDING</span>
+          <h2 class="text-4xl md:text-5xl font-bold mt-2">DUNE PART TWO</h2>
+          <button class="mt-4 gold-gradient-bg text-black px-6 py-2 rounded-full font-semibold">Watch Now</button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="mb-6 flex justify-center">
+        <input type="text" id="searchInput" placeholder="Search movies..." class="w-full md:w-96 bg-[#0a0a0a] border border-[#BF953F]/50 rounded-full px-5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#BF953F]">
+      </div>
+
+      <!-- Movie Grid (dynamic) -->
+      <h2 class="text-2xl font-bold gold-gradient-text mb-4">🎬 All Movies</h2>
+      <div id="movieGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+    </div>
+
+    <!-- ========== ADMIN SECTION (hidden until login) ========== -->
+    <div id="adminSection">
+      <h1 class="text-3xl font-bold gold-gradient-text mb-6">Admin Dashboard</h1>
+
+      <!-- Stats Card -->
+      <div class="bg-[#0a0a0a] border border-[#BF953F]/30 rounded-xl p-6 mb-8">
+        <p class="text-gray-400">Total Movies</p>
+        <p id="totalMovies" class="text-5xl font-bold gold-gradient-text">0</p>
+      </div>
+
+      <!-- Add Movie Form -->
+      <div class="bg-[#0a0a0a] border border-[#BF953F]/30 rounded-xl p-6 mb-8">
+        <h2 class="text-xl font-bold gold-gradient-text mb-4 flex items-center gap-2">➕ Add New Movie</h2>
+        <form id="addMovieForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input type="text" id="title" placeholder="Title" class="bg-black/50 border border-[#BF953F]/30 rounded px-4 py-2 focus:outline-none focus:border-[#BF953F]" required>
+          <input type="text" id="genre" placeholder="Genre" class="bg-black/50 border border-[#BF953F]/30 rounded px-4 py-2 focus:outline-none focus:border-[#BF953F]" required>
+          <input type="number" step="0.1" id="rating" placeholder="Rating (0-10)" class="bg-black/50 border border-[#BF953F]/30 rounded px-4 py-2 focus:outline-none focus:border-[#BF953F]" required>
+          <input type="url" id="poster" placeholder="Poster URL" class="bg-black/50 border border-[#BF953F]/30 rounded px-4 py-2 focus:outline-none focus:border-[#BF953F]" required>
+          <input type="url" id="video" placeholder="Video URL (YouTube embed)" class="bg-black/50 border border-[#BF953F]/30 rounded px-4 py-2 focus:outline-none focus:border-[#BF953F] md:col-span-2" required>
+          <button type="submit" class="md:col-span-2 gold-gradient-bg text-black font-bold py-2 rounded-lg">Add Movie</button>
+        </form>
+      </div>
+
+      <!-- Movie List (Admin) -->
+      <div class="bg-[#0a0a0a] border border-[#BF953F]/30 rounded-xl p-6">
+        <h2 class="text-xl font-bold gold-gradient-text mb-4">📋 Manage Movies</h2>
+        <div id="adminMovieList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== QUICK VIEW MODAL ========== -->
+  <div id="quickViewModal" class="fixed inset-0 z-50 flex items-center justify-center hidden modal-overlay">
+    <div class="bg-[#0a0a0a] w-11/12 md:w-2/3 lg:w-1/2 rounded-2xl border border-[#BF953F]/30 p-6 relative">
+      <button id="closeModalBtn" class="absolute top-4 right-4 text-[#BF953F] text-2xl">&times;</button>
+      <div class="flex flex-col md:flex-row gap-6">
+        <img id="modalPoster" src="" class="w-full md:w-1/3 rounded-lg object-cover h-48 md:h-auto" alt="poster">
+        <div class="flex-1">
+          <h2 id="modalTitle" class="text-3xl font-bold gold-gradient-text">Title</h2>
+          <p id="modalGenre" class="text-gray-400 mt-1">Genre</p>
+          <p id="modalRating" class="text-[#BF953F] font-semibold mt-2">⭐ 0.0</p>
+          <div class="mt-4">
+            <!-- Video player area with invisible ad overlay -->
+            <div id="playerContainer" class="relative aspect-video bg-black rounded-lg overflow-hidden">
+              <iframe id="modalVideo" src="" class="w-full h-full" allowfullscreen></iframe>
+              <div id="adOverlay" class="absolute inset-0 cursor-pointer" style="background: transparent;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN LOGIN MODAL ========== -->
+  <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center hidden modal-overlay">
+    <div class="bg-[#0a0a0a] w-96 rounded-2xl border border-[#BF953F]/30 p-8 relative text-center">
+      <button id="closeLoginBtn" class="absolute top-3 right-3 text-[#BF953F] text-xl">&times;</button>
+      <h2 class="text-3xl font-bold gold-gradient-text mb-4">Admin Access</h2>
+      <input type="password" id="adminPassword" placeholder="Enter password" class="w-full bg-black/50 border border-[#BF953F]/30 rounded px-4 py-2 mb-4 focus:outline-none focus:border-[#BF953F]">
+      <button id="submitLogin" class="gold-gradient-bg text-black font-bold py-2 rounded-lg w-full">Login</button>
+      <p class="text-xs text-gray-500 mt-4">Use password: admin123</p>
+    </div>
+  </div>
+
+  <script>
+    // ---------- SIMULATED DATABASE (in memory) ----------
+    let movies = [
+      {
+        id: 1,
+        title: 'Mad Max: Fury Road',
+        genre: 'Action',
+        rating: 8.1,
+        poster_url: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&h=600&fit=crop',
+        video_url: 'https://www.youtube.com/embed/hEJnMQG9ev8'
+      },
+      {
+        id: 2,
+        title: 'John Wick 4',
+        genre: 'Action, Crime',
+        rating: 7.9,
+        poster_url: 'https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?w=400&h=600&fit=crop',
+        video_url: 'https://www.youtube.com/embed/qEVUtrk8_B4'
+      },
+      {
+        id: 3,
+        title: 'The Batman',
+        genre: 'Action, Noir',
+        rating: 8.3,
+        poster_url: 'https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=400&h=600&fit=crop',
+        video_url: 'https://www.youtube.com/embed/mqqft2x_Aa4'
+      },
+      {
+        id: 4,
+        title: 'Oppenheimer',
+        genre: 'History, Drama',
+        rating: 8.9,
+        poster_url: 'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&h=600&fit=crop',
+        video_url: 'https://www.youtube.com/embed/uYPbbksJxIg'
+      },
+      {
+        id: 5,
+        title: 'Extraction 2',
+        genre: 'Action, Thriller',
+        rating: 7.2,
+        poster_url: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400&h=600&fit=crop',
+        video_url: 'https://www.youtube.com/embed/274c7G6F8Vs'
+      }
+    ];
+
+    // For demo, keep IDs incremental
+    let nextId = 6;
+
+    // ---------- RENDER FUNCTIONS ----------
+    function renderMovieGrid() {
+      const grid = document.getElementById('movieGrid');
+      grid.innerHTML = '';
+      movies.forEach(movie => {
+        const card = document.createElement('div');
+        card.className = 'movie-card bg-[#0a0a0a] border border-[#BF953F]/20 rounded-lg overflow-hidden cursor-pointer';
+        card.innerHTML = `
+          <img src="${movie.poster_url}" alt="${movie.title}" class="w-full h-56 object-cover">
+          <div class="p-3">
+            <h3 class="font-bold truncate">${movie.title}</h3>
+            <p class="text-xs text-gray-400">${movie.genre} · ⭐ ${movie.rating}</p>
+          </div>
+        `;
+        card.addEventListener('click', () => openQuickView(movie));
+        grid.appendChild(card);
+      });
+    }
+
+    function renderAdminList() {
+      const list = document.getElementById('adminMovieList');
+      list.innerHTML = '';
+      movies.forEach(movie => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between p-3 border border-[#BF953F]/20 rounded-lg';
+        item.innerHTML = `
+          <div>
+            <p class="font-semibold">${movie.title}</p>
+            <p class="text-sm text-gray-400">${movie.genre} · ⭐ ${movie.rating}</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="editBtn text-[#BF953F] hover:text-[#FCF6BA]" data-id="${movie.id}">
+              <i data-lucide="edit" class="w-5 h-5"></i>
+            </button>
+            <button class="deleteBtn text-red-500 hover:text-red-400" data-id="${movie.id}">
+              <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </button>
+          </div>
+        `;
+        // Attach delete event
+        item.querySelector('.deleteBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = parseInt(e.currentTarget.dataset.id);
+          if (confirm('Delete movie?')) {
+            movies = movies.filter(m => m.id !== id);
+            renderMovieGrid();
+            renderAdminList();
+            updateTotalMovies();
+          }
+        });
+        // For simplicity, edit just alerts
+        item.querySelector('.editBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          alert('Edit feature: you can pre-populate the form and update. For demo, we delete and re-add.');
+        });
+        list.appendChild(item);
+      });
+      // Re-run lucide to replace icons
+      lucide.createIcons();
+    }
+
+    function updateTotalMovies() {
+      document.getElementById('totalMovies').innerText = movies.length;
+    }
+
+    // ---------- QUICK VIEW MODAL ----------
+    const modal = document.getElementById('quickViewModal');
+    const modalPoster = document.getElementById('modalPoster');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalGenre = document.getElementById('modalGenre');
+    const modalRating = document.getElementById('modalRating');
+    const modalVideo = document.getElementById('modalVideo');
+    const adOverlay = document.getElementById('adOverlay');
+    let adShown = false;
+
+    function openQuickView(movie) {
+      modalPoster.src = movie.poster_url;
+      modalTitle.innerText = movie.title;
+      modalGenre.innerText = movie.genre;
+      modalRating.innerText = `⭐ ${movie.rating}`;
+      modalVideo.src = movie.video_url;
+      adShown = false; // reset for this modal session
+      modal.classList.remove('hidden');
+    }
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modalVideo.src = ''; // stop video
+    });
+
+    // Adsterra simulation: first click on overlay opens a popup
+    adOverlay.addEventListener('click', () => {
+      if (!adShown) {
+        adShown = true;
+        // Simulate Adsterra popup
+        window.open('https://example.com/adsterra', '_blank', 'width=600,height=400');
+      }
+    });
+
+    // ---------- ADMIN LOGIN ----------
+    const loginModal = document.getElementById('loginModal');
+    const adminSection = document.getElementById('adminSection');
+    const userSection = document.getElementById('userSection');
+
+    document.getElementById('adminLoginBtn').addEventListener('click', () => {
+      loginModal.classList.remove('hidden');
+    });
+
+    document.getElementById('closeLoginBtn').addEventListener('click', () => {
+      loginModal.classList.add('hidden');
+    });
+
+    document.getElementById('submitLogin').addEventListener('click', () => {
+      const pwd = document.getElementById('adminPassword').value;
+      if (pwd === 'admin123') {
+        loginModal.classList.add('hidden');
+        // Show admin section, hide user section (or show both? we toggle)
+        userSection.style.display = 'none';
+        adminSection.style.display = 'block';
+        // Render admin list and total
+        renderAdminList();
+        updateTotalMovies();
+      } else {
+        alert('Wrong password');
+      }
+    });
+
+    // Switch back to user view
+    document.getElementById('userViewBtn').addEventListener('click', () => {
+      userSection.style.display = 'block';
+      adminSection.style.display = 'none';
+    });
+
+    // ---------- ADD MOVIE FORM ----------
+    document.getElementById('addMovieForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newMovie = {
+        id: nextId++,
+        title: document.getElementById('title').value,
+        genre: document.getElementById('genre').value,
+        rating: parseFloat(document.getElementById('rating').value),
+        poster_url: document.getElementById('poster').value,
+        video_url: document.getElementById('video').value
+      };
+      movies.push(newMovie);
+      // Clear form
+      document.getElementById('title').value = '';
+      document.getElementById('genre').value = '';
+      document.getElementById('rating').value = '';
+      document.getElementById('poster').value = '';
+      document.getElementById('video').value = '';
+      // Re-render
+      renderMovieGrid();
+      renderAdminList();
+      updateTotalMovies();
+    });
+
+    // ---------- SEARCH (simple filter) ----------
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const term = e.target.value.toLowerCase();
+      const filtered = movies.filter(m => m.title.toLowerCase().includes(term));
+      const grid = document.getElementById('movieGrid');
+      grid.innerHTML = '';
+      filtered.forEach(movie => {
+        const card = document.createElement('div');
+        card.className = 'movie-card bg-[#0a0a0a] border border-[#BF953F]/20 rounded-lg overflow-hidden cursor-pointer';
+        card.innerHTML = `
+          <img src="${movie.poster_url}" alt="${movie.title}" class="w-full h-56 object-cover">
+          <div class="p-3">
+            <h3 class="font-bold truncate">${movie.title}</h3>
+            <p class="text-xs text-gray-400">${movie.genre} · ⭐ ${movie.rating}</p>
+          </div>
+        `;
+        card.addEventListener('click', () => openQuickView(movie));
+        grid.appendChild(card);
+      });
+    });
+
+    // ---------- INITIAL RENDER ----------
+    renderMovieGrid();
+    lucide.createIcons();
+
+    // Click outside to close modals (optional)
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+      if (e.target === loginModal) loginModal.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
